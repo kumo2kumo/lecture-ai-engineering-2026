@@ -25,7 +25,16 @@
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
+- 取り組んだレベル：基礎
 - やったこと：
+    - mcp_server.pyに`server.tool()(tools.get_lecture_summary)`追加
 - 結果：
+    - `uv run python -m app.mcp_agent --list-tools`で、[glossary_get_lecture_summary]がツールとして見えるようになった
+    - `v run python -m app.mcp_agent --trace "第4回の講義の要点は"`実行結果
+    ```
+    [tool call]   glossary_get_lecture_summary({'lecture': 4})
+    [tool return] glossary_get_lecture_summary -> # 第4回 評価（評価セットとLLM-as-a-Judge）
+    [usage] 入力 5,939 tokens / 出力 447 tokens / モデル応答 2 回
+    ```
 - 気づき・疑問：
+    - tool・関数を作っておけば、それをMCP化するのは想像以上に簡単。mcp_serverの設定にその関数を入れ込めばいいだけ。
