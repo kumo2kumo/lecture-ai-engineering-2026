@@ -11,7 +11,7 @@
 
 段階0: 回答を作らない検査。既存のテストを実行し、ベースラインから変わったものを表示する。LLM は呼ばない
 段階1: 退行ケース（data/eval/lec08_regression.jsonl）で回答を作り、ルールで判定する。1件でも不合格なら止める
-LLM による採点は使わない。安い検査から順に走らせる、という考え方に合わせている。
+LLM による採点は使わない。安い検査から順に走らせる、という考え方に合わせている。=判定はルールで行い、LLM による採点は使わない（回答の生成には LLM を呼ぶ）
 """
 
 import argparse
@@ -152,7 +152,7 @@ def stage0(current: dict, baseline: dict | None) -> bool:
 # ---------------------------------------------------------------- 段階1
 def check_answer(answer: str, called: list[str], search_errors: list[str], expect_lecture: int,
                  retrieved: set[tuple[int, int]]) -> dict:
-    """ルールで判定する。どれも LLM を呼ばずに決まる。
+    """ルールで判定する。どれも LLM を呼ばずに決まる。＝別のLLMに回答を採点させることをしない
 
     retrieved は、検索で取得したページの (回, ページ) の集まり。例: {(2, 51), (2, 52)}
     """
