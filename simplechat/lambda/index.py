@@ -101,6 +101,9 @@ RESPONSE_HEADERS = {
 class BadRequest(Exception):
     pass
 
+# リクエストのメッセージが長すぎるときに使う例外（400 を返す）
+class MessageTooLong (BadRequest):
+    pass
 
 def make_response(status_code, body):
     return {
@@ -123,7 +126,7 @@ def parse_request(event):
     if not isinstance(message, str) or not message.strip():
         raise BadRequest("message must be a non-empty string")
     if len(message) > MAX_MESSAGE_CHARS:
-        raise BadRequest(f"message must be at most {MAX_MESSAGE_CHARS} characters")
+        raise MessageTooLong(f"message must be at most {MAX_MESSAGE_CHARS} characters")
 
     conversation_history = body.get('conversationHistory', [])
     if not isinstance(conversation_history, list):
@@ -233,12 +236,19 @@ def lambda_handler(event, context):
             "conversationHistory": messages
         })
 
+    except MessageTooLong as error:
+        print("Message too long:", str(error))
+        return make_response(413, {
+            "success": False,
+            "error": str(error)
+        })
     except BadRequest as error:
         print("Bad request:", str(error))
         return make_response(400, {
             "success": False,
             "error": str(error)
         })
+    
 
     except Exception as error:
         # 詳しい内容はログにだけ書く（ロールの ARN などを画面に返さない）

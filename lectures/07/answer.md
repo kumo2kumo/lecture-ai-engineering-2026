@@ -107,7 +107,7 @@ Init Duration: 334.21 ms
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2 -> 実装
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
   - 月額試算：
@@ -124,9 +124,32 @@ Init Duration: 334.21 ms
 <!-- 実装まで進んだら書きます。 -->
 
 - 変更したところと理由：
+  - `index.py`内、`MAX_MESSAGE_CHARS`を超えた時のカスタム例外を追加、ユーザーに少し分かりやすくなるように。
 - plan の差分（最後の行と、変わるリソース）：
+```
+  # aws_lambda_function.chat will be updated in-place
+  ~ resource "aws_lambda_function" "chat" {
+        id                             = "simplechat-chat"
+      ~ last_modified                  = "2026-12-05T11:01:55.159+0000" -> (known after apply)
+      ~ source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM=" -> "Fc90A7gA2VFCXu4l//oti2cJrhcVCh1tdGG4Vx+vtgk="
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+```
 - 変更の前後の結果（同じ質問での違い）：
+  - 4000字を超える質問をした場合、
+    - UIでは413ステータスコードを表示、CloudWatchには`Message too long: message must be at most 4000 characters`を表示
+      - ` aws logs tail "/aws/lambda/$(terraform output -raw chat_lambda_function_name)" --since 10m   --filter-pattern '"Message too long"'`で確認可能
 - 戻し方と、戻した結果：
+  - commitしていない場合、変更を元に戻す
+  - commitしている場合、git restoreで変更前に戻す
+  - その後、再度terraform apply
+- 気づき
+  - `lambda.tf`L65でdataを宣言、L82でそのhashを見ているため、lambdaフォルダ内に変更が入った場合に、terraformが感知する。
 
 ### 発展1 の記録
 
